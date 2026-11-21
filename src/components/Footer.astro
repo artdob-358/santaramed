@@ -1,0 +1,59 @@
+---
+import Logo from './Logo.astro';
+import { phone, whatsapp, telegram, max, vk } from '../data/nav.js';
+const b = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cols = [
+  ['Наркология', [['Вывод из запоя на дому', '/vyvod-iz-zapoya-na-domu/'], ['Детоксикация', '/detoksikaciya/'], ['Кодирование', '/kodirovanie/'], ['Лечение наркомании', '/narkomania/'], ['Реабилитация', '/reabilitacia/'], ['Комплексное лечение', '/kompleksnoe-lechenie-alkogolizma/']]],
+  ['Пациентам', [['Психиатрия', '/chto-my-lechim/'], ['Специалисты', '/specialisty/'], ['Стационар', '/statsionar/'], ['Цены', '/ceny/'], ['Родственникам', '/rodstvennikam/'], ['Блог', '/blog/']]],
+];
+---
+<footer class="site-foot">
+  <div class="container">
+    <div class="site-foot__cta">
+      <div>
+        <p class="site-foot__eyebrow">Анонимно · Без учёта · 24/7</p>
+        <h2 class="site-foot__title">Сделать первый шаг — <em>это нормально</em></h2>
+      </div>
+      <div class="site-foot__cta-actions">
+        <a class="btn btn-accent btn-lg" href={phone.href}><i class="bi bi-telephone-fill"></i> {phone.label}</a>
+        <a class="btn btn-ghost-light btn-lg" href={whatsapp} target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Написать</a>
+      </div>
+    </div>
+    <div class="row g-4 site-foot__grid">
+      <div class="col-lg-4">
+        <Logo light />
+        <p class="site-foot__about">Частная клиника наркологии и психиатрии. Помогаем жителям Краснодара, Краснодарского края и Республики Адыгея.</p>
+        <div class="site-foot__social">
+          <a href={vk} target="_blank" rel="noopener" aria-label="ВКонтакте">VK</a>
+          <a href={telegram} target="_blank" rel="noopener" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+          <a href={whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+          <a href={max} target="_blank" rel="noopener" aria-label="MAX">MAX</a>
+        </div>
+      </div>
+      {cols.map(([t, links]) => (
+        <div class="col-6 col-lg-2">
+          <h3 class="site-foot__h">{t}</h3>
+          <ul>{links.map(([n, h]) => <li><a href={b + h}>{n}</a></li>)}</ul>
+        </div>
+      ))}
+      <div class="col-lg-4">
+        <h3 class="site-foot__h">Контакты</h3>
+        <ul class="site-foot__contacts">
+          <li><i class="bi bi-geo-alt"></i> ул. Дорожная 1/4, пгт Яблоновский, Тахтамукайский район, Республика Адыгея, 385100</li>
+          <li><i class="bi bi-telephone"></i> <a href={phone.href}>{phone.label}</a></li>
+          <li><i class="bi bi-envelope"></i> <a href="mailto:info@santaramed.ru">info@santaramed.ru</a></li>
+          <li><i class="bi bi-clock"></i> Стационар и выезд — круглосуточно</li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot__bottom">
+      <p>© 2026 ООО «СантараМед» · ОГРН 1260100000115 · ИНН 0100014335 · Лицензия Л041-01168-01/06023722</p>
+      <nav>
+        <a href={b + '/politika-konfidencialnosti/'}>Политика конфиденциальности</a>
+        <a href={b + '/polzovatelskoe-soglashenie/'}>Пользовательское соглашение</a>
+        <a href={b + '/soglasie-na-obrabotku-pdn/'}>Согласие на обработку ПДн</a>
+      </nav>
+    </div>
+    <p class="site-foot__disclaimer"><strong>Имеются противопоказания. Необходима консультация специалиста.</strong> Информация на сайте носит ознакомительный характер, не является публичной офертой и не заменяет консультацию врача.</p>
+  </div>
+</footer>

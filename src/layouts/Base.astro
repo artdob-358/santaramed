@@ -1,0 +1,61 @@
+---
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.min.css';
+import '../styles/theme.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+const { title, description = '', ogImage = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e4f4a" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  {ogImage && <meta property="og:image" content={base + ogImage} />}
+  <link rel="icon" type="image/svg+xml" href={base + '/favicon.svg'} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Lora:ital,wght@1,500;1,600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <Header />
+  <main id="content"><slot /></main>
+  <Footer />
+  <script>
+    import 'bootstrap/js/dist/collapse';
+    import 'bootstrap/js/dist/offcanvas';
+    // плавное появление блоков
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('[data-aos]').forEach((el) => io.observe(el));
+    // фильтр врачей
+    document.querySelectorAll('.doctors-filter__btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('.doctors-filter__btn').forEach((x) => x.classList.toggle('active', x === b));
+      const f = b.dataset.filter;
+      document.querySelectorAll('.doctor-profile').forEach((d) => {
+        d.style.display = f === 'all' || (d.dataset.category || '').includes(f) ? '' : 'none';
+      });
+    }));
+    // FAQ-аккордеон
+    document.querySelectorAll('.faq-accordion__question').forEach((q) => q.addEventListener('click', () => {
+      q.closest('.faq-accordion__item')?.classList.toggle('is-open');
+    }));
+    // заявка: пока нет серверного обработчика, отправляем текст в WhatsApp
+    document.querySelectorAll('form[data-lead-form]').forEach((form) => form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+      const fd = new FormData(form);
+      const text = `Заявка с сайта\nИмя: ${fd.get('name') || ''}\nТелефон: ${fd.get('phone') || ''}\n${fd.get('message') || ''}`;
+      window.open('https://wa.me/78612179393?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    }));
+  </script>
+</body>
+</html>

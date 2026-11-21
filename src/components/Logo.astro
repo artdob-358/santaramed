@@ -1,0 +1,7 @@
+---
+const { light = false } = Astro.props;
+---
+<span class:list={['brand', { 'brand--light': light }]}>
+  <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="currentColor"/><path d="M32 14c9 8 14 15 14 22a14 14 0 0 1-28 0c0-7 5-14 14-22z" fill="var(--brand-leaf)"/><path d="M32 30c3.5 3 5.5 5.6 5.5 8.2a5.5 5.5 0 0 1-11 0c0-2.6 2-5.2 5.5-8.2z" fill="#e9774f"/></svg>
+  <span class="brand__text"><span class="brand__name">СантараМед</span><span class="brand__tag">клиника наркологии и психиатрии</span></span>
+</span>

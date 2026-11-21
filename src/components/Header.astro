@@ -1,0 +1,83 @@
+---
+import Logo from './Logo.astro';
+import { narcology, top, phone, whatsapp, telegram, max } from '../data/nav.js';
+const b = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(b, '') || '/';
+const active = (h) => h !== '/' && path.startsWith(h);
+---
+<div class="topline">
+  <div class="container topline__inner">
+    <span><i class="bi bi-geo-alt"></i> ул. Дорожная 1/4, пгт Яблоновский · 20 минут от Краснодара</span>
+    <span class="d-none d-md-inline"><i class="bi bi-shield-lock"></i> Анонимно, без постановки на учёт</span>
+    <span class="d-none d-lg-inline"><i class="bi bi-clock"></i> Круглосуточно, без выходных</span>
+  </div>
+</div>
+<header class="site-head" id="top">
+  <div class="container site-head__bar">
+    <a href={b + '/'} class="site-head__logo" aria-label="СантараМед — на главную"><Logo /></a>
+    <div class="site-head__actions">
+      <a class="site-head__phone d-none d-md-flex" href={phone.href}>
+        <span class="pulse-dot"></span>
+        <span><strong>{phone.label}</strong><small>звоните круглосуточно</small></span>
+      </a>
+      <a class="btn btn-accent d-none d-sm-inline-flex" href="#appointment">Записаться</a>
+      <button class="burger d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mnav" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="site-head__nav d-none d-xl-block">
+    <nav class="mainnav container" aria-label="Основное меню">
+      <div class="mainnav__item mainnav__item--mega">
+        <a href={b + '/alkogolizm/'} class:list={['mainnav__link', { 'is-active': narcology.some((g) => g.items.some(([, h]) => active(h)) || active(g.href)) }]}>Наркология <i class="bi bi-chevron-down"></i></a>
+        <div class="mega">
+          <div class="mega__grid">
+            {narcology.map((g) => (
+              <div class="mega__col">
+                <a class="mega__title" href={b + g.href}>{g.title}</a>
+                {g.items.map(([t, h]) => <a class="mega__link" href={b + h}>{t}</a>)}
+              </div>
+            ))}
+          </div>
+          <div class="mega__aside">
+            <p class="mega__aside-title">Нужна помощь прямо сейчас?</p>
+            <p>Выезд нарколога по Краснодару, краю и Адыгее — круглосуточно.</p>
+            <a class="btn btn-accent w-100" href={phone.href}><i class="bi bi-telephone-fill"></i> {phone.label}</a>
+          </div>
+        </div>
+      </div>
+      {top.map(([t, h]) => <a href={b + h} class:list={['mainnav__link', { 'is-active': active(h) }]}>{t}</a>)}
+    </nav>
+  </div>
+</header>
+
+<div class="offcanvas offcanvas-end mnav" tabindex="-1" id="mnav" aria-label="Меню">
+  <div class="offcanvas-header">
+    <Logo />
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрыть"></button>
+  </div>
+  <div class="offcanvas-body">
+    {narcology.map((g, i) => (
+      <div class="mnav__group">
+        <button class="mnav__toggle collapsed" data-bs-toggle="collapse" data-bs-target={`#mg${i}`} aria-expanded="false">{g.title} <i class="bi bi-chevron-down"></i></button>
+        <div class="collapse" id={`mg${i}`}>
+          <a class="mnav__sub" href={b + g.href}>Обзор раздела</a>
+          {g.items.map(([t, h]) => <a class="mnav__sub" href={b + h}>{t}</a>)}
+        </div>
+      </div>
+    ))}
+    {top.map(([t, h]) => <a class="mnav__link" href={b + h}>{t}</a>)}
+    <div class="mnav__cta">
+      <a class="btn btn-accent w-100" href={phone.href}><i class="bi bi-telephone-fill"></i> {phone.label}</a>
+      <div class="mnav__msg">
+        <a href={whatsapp} target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a href={telegram} target="_blank" rel="noopener"><i class="bi bi-telegram"></i> Telegram</a>
+        <a href={max} target="_blank" rel="noopener"><i class="bi bi-chat-dots"></i> MAX</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="callbar d-md-none">
+  <a href={phone.href}><i class="bi bi-telephone-fill"></i> Позвонить</a>
+  <a href={whatsapp} target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+  <a href="#appointment"><i class="bi bi-calendar-check"></i> Заявка</a>
+</div>
