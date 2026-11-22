@@ -561,8 +561,8 @@ a[href^="tel:"], .site-head__phone strong, .contact-info__link { white-space: no
 /* MAX */
 .btn-max img, .mnav__msg img { width: 18px; height: 18px; border-radius: 50%; }
 .mnav__msg a { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
-.site-foot__social a.site-foot__max { background: transparent; padding: 0; overflow: hidden; }
-.site-foot__social a.site-foot__max img { width: 42px; height: 42px; display: block; }
+.site-foot__social a.site-foot__icon { background: transparent; padding: 0; overflow: hidden; }
+.site-foot__social a.site-foot__icon img { width: 42px; height: 42px; display: block; }
 
 /* плавающий виджет связи */
 .cw { position: fixed; right: 20px; bottom: 20px; z-index: 1050; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }

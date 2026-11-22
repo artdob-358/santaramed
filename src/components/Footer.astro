@@ -24,9 +24,9 @@ const cols = [
         <Logo light />
         <p class="site-foot__about">Частная клиника наркологии и психиатрии. Помогаем жителям Краснодара, Краснодарского края и Республики Адыгея.</p>
         <div class="site-foot__social">
-          <a href={telegram} target="_blank" rel="noopener" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
-          <a href={whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
-          <a href={max} target="_blank" rel="noopener" aria-label="MAX" class="site-foot__max"><img src={b + '/icons/max.svg'} alt="" width="42" height="42" /></a>
+          <a href={telegram} target="_blank" rel="noopener" aria-label="Telegram" class="site-foot__icon"><img src={b + '/icons/telegram.svg'} alt="" width="42" height="42" /></a>
+          <a href={whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp" class="site-foot__icon"><img src={b + '/icons/whatsapp.svg'} alt="" width="42" height="42" /></a>
+          <a href={max} target="_blank" rel="noopener" aria-label="MAX" class="site-foot__icon"><img src={b + '/icons/max.svg'} alt="" width="42" height="42" /></a>
         </div>
       </div>
       {cols.map(([t, links]) => (
