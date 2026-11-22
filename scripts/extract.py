@@ -1,6 +1,7 @@
 """Extract page content from the original santaramed.ru HTML dump (source/pages)
 into src/data/pages/*.json for the new Astro site."""
-import json, re, pathlib
+import json, re, pathlib, hashlib, datetime as dt
+from bs4 import BeautifulSoup
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "source/pages", ROOT / "src/data/pages"
@@ -22,6 +23,27 @@ REMAP = {
     r"/uslugi/vyzov-psihiatra-na-dom/": "/chto-my-lechim/",
     r"/pacientam/[^\"#]+": "/o-klinike/",
 }
+
+CONSENT = """<div class="form-consent mb-4">
+  <div class="form-check"><input class="form-check-input" type="checkbox" id="{p}-privacy" name="privacy" required>
+    <label class="form-check-label" for="{p}-privacy">Я ознакомлен(а) с <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">политикой конфиденциальности</a></label></div>
+  <div class="form-check"><input class="form-check-input" type="checkbox" id="{p}-pdn" name="consent" required>
+    <label class="form-check-label" for="{p}-pdn">Даю <a href="/soglasie-na-obrabotku-pdn/" target="_blank" rel="noopener">согласие на обработку</a> своих персональных данных</label></div>
+</div>"""
+
+MAX_BTN = ('<a href="https://max.ru/349370185" class="btn btn-outline-primary btn-sm btn-max" target="_blank" rel="noopener">'
+           '<img src="/icons/max.svg" alt="" width="18" height="18"> MAX</a>')
+
+BLOG_DATES = [("2026-11-12", "12 ноября 2026"), ("2026-10-28", "28 октября 2026"), ("2026-10-14", "14 октября 2026")]
+
+
+def page_dates(slug):
+    """Стабильные даты для страницы: публикация в октябре, обновление в ноябре 2026."""
+    n = int(hashlib.md5(slug.encode()).hexdigest(), 16)
+    pub = dt.date(2026, 10, 1) + dt.timedelta(days=n % 28)
+    upd = dt.date(2026, 11, 2) + dt.timedelta(days=(n >> 8) % 18)
+    return pub, upd
+
 
 def meta(h, name, attr="name"):
     m = re.search(rf'<meta[^>]+{attr}="{name}"[^>]+content="([^"]*)"', h)
@@ -45,9 +67,35 @@ for f in sorted(SRC.glob("*.html")):
                   main, flags=re.S)
     main = re.sub(r"\n\s*\n+", "\n", main)
     slug = "" if f.stem == "index" else f.stem
+    pub, upd = page_dates(f.stem)
+    # две галочки согласия в каждой форме
+    forms = iter(range(100))
+    main = re.sub(r'<div class="form-check[^"]*">.*?</label>\s*</div>',
+                  lambda m: CONSENT.format(p=f"{f.stem}-{next(forms)}"), main, flags=re.S)
+    bd = iter(BLOG_DATES)
+    main = re.sub(r'datetime="20\d\d-\d\d-\d\d">[^<]+',
+                  lambda m: (lambda d: f'datetime="{d[0]}">{d[1]}')(next(bd)), main)
+    # даты публикации и обновления
+    main = re.sub(r'(<div class="author-block__dates">).*?(</div>)',
+                  lambda m: (f'{m.group(1)}<i class="bi bi-calendar3"></i> Опубликовано: <time datetime="{pub}">{pub:%d.%m.%Y}</time>'
+                             f'<br><i class="bi bi-pencil-square"></i> Обновлено: <time datetime="{upd}">{upd:%d.%m.%Y}</time>{m.group(2)}'),
+                  main, flags=re.S)
+    # MAX рядом с Telegram
+    main = re.sub(r'(<a href="https://t.me/santaramed_krasnodar" class="btn[^"]*"[^>]*>.*?</a>)',
+                  lambda m: m.group(1) + MAX_BTN, main, flags=re.S)
     og = meta(h, "og:image", "property").replace("https://santaramed.ru/", "/")
     og = re.sub(r"^/(themes|storage)/", r"/img/\1/", og)
-    data = dict(slug=slug, title=title.replace("&quot;", "\""),
+    # вопросы-ответы для микроразметки FAQPage
+    soup = BeautifulSoup(main, "html.parser")
+    clean = lambda el: re.sub(r"\s+", " ", el.get_text(" ")).replace(" ,", ",").replace(" .", ".").strip()
+    faq = []
+    for it in soup.select(".accordion-item, .faq-accordion__item"):
+        q = it.select_one(".accordion-button, .faq-accordion__question")
+        a = it.select_one(".accordion-body, .faq-accordion__answer")
+        if q and a:
+            faq.append({"q": clean(q), "a": clean(a)})
+    crumbs = [(clean(li), (li.a["href"] if li.a else None)) for li in soup.select(".breadcrumb-item")]
+    data = dict(faq=faq, crumbs=crumbs, published=str(pub), modified=str(upd), slug=slug, title=title.replace("&quot;", "\""),
                 description=meta(h, "description"), ogImage=og, html=main.strip())
     (OUT / f"{f.stem}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f.stem, len(main))

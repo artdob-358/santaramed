@@ -4,7 +4,8 @@ import 'bootstrap-icons/font/bootstrap-icons.min.css';
 import '../styles/theme.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-const { title, description = '', ogImage = '' } = Astro.props;
+import ContactWidget from '../components/ContactWidget.astro';
+const { title, description = '', ogImage = '', schema = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <!doctype html>
@@ -23,11 +24,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Lora:ital,wght@1,500;1,600&display=swap" rel="stylesheet" />
+  {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 </head>
 <body>
   <Header />
   <main id="content"><slot /></main>
   <Footer />
+  <ContactWidget />
   <script>
     import 'bootstrap/js/dist/collapse';
     import 'bootstrap/js/dist/offcanvas';

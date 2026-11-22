@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
 
 export function getStaticPaths() {
   const files = import.meta.glob('../data/pages/*.json', { eager: true });
@@ -11,7 +12,68 @@ export function getStaticPaths() {
 const { page } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const html = page.html.replace(/(href|src)="\/(?!\/)/g, `$1="${base}/`);
+const hasForm = html.includes('id="appointment"');
+
+const abs = (p) => new URL(base + p, Astro.site).href;
+const url = abs(page.slug ? `/${page.slug}/` : '/');
+const org = {
+  '@type': 'MedicalClinic',
+  '@id': abs('/#clinic'),
+  name: 'СантараМед',
+  url: abs('/'),
+  telephone: '+78612179393',
+  email: 'info@santaramed.ru',
+  medicalSpecialty: ['Psychiatric', 'Addiction'],
+  openingHours: 'Mo-Su 00:00-23:59',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'ул. Дорожная, 1/4',
+    addressLocality: 'пгт Яблоновский',
+    addressRegion: 'Республика Адыгея',
+    postalCode: '385100',
+    addressCountry: 'RU',
+  },
+  sameAs: ['https://t.me/santaramed_krasnodar', 'https://max.ru/349370185'],
+};
+const schema = [
+  { '@context': 'https://schema.org', ...org },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalWebPage',
+    name: page.title,
+    description: page.description,
+    url,
+    inLanguage: 'ru',
+    datePublished: page.published,
+    dateModified: page.modified,
+    publisher: { '@id': org['@id'] },
+  },
+];
+if (page.crumbs?.length) {
+  schema.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: page.crumbs.map(([name, href], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: href ? abs(href) : url,
+    })),
+  });
+}
+if (page.faq?.length) {
+  schema.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: page.faq.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  });
+}
 ---
-<Base title={page.title} description={page.description} ogImage={page.ogImage}>
+<Base title={page.title} description={page.description} ogImage={page.ogImage} schema={schema}>
   <Fragment set:html={html} />
+  {!hasForm && <LeadForm />}
 </Base>
