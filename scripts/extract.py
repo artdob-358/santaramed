@@ -2,6 +2,7 @@
 into src/data/pages/*.json for the new Astro site."""
 import json, re, pathlib, hashlib, datetime as dt
 from bs4 import BeautifulSoup
+import rewrite_lib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "source/pages", ROOT / "src/data/pages"
@@ -85,6 +86,8 @@ for f in sorted(SRC.glob("*.html")):
                   lambda m: m.group(1) + MAX_BTN, main, flags=re.S)
     og = meta(h, "og:image", "property").replace("https://santaramed.ru/", "/")
     og = re.sub(r"^/(themes|storage)/", r"/img/\1/", og)
+    # переписанные (уникализированные) тексты из content/rewrites/
+    main = rewrite_lib.apply(f.stem, main)
     # вопросы-ответы для микроразметки FAQPage
     soup = BeautifulSoup(main, "html.parser")
     clean = lambda el: re.sub(r"\s+", " ", el.get_text(" ")).replace(" ,", ",").replace(" .", ".").strip()
