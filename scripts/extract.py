@@ -98,7 +98,10 @@ for f in sorted(SRC.glob("*.html")):
         if q and a:
             faq.append({"q": clean(q), "a": clean(a)})
     crumbs = [(clean(li), (li.a["href"] if li.a else None)) for li in soup.select(".breadcrumb-item")]
+    m = rewrite_lib.meta(f.stem)  # переписанные title/description
+    title = m.get("title", title)
+    desc = m.get("description", meta(h, "description"))
     data = dict(faq=faq, crumbs=crumbs, published=str(pub), modified=str(upd), slug=slug, title=title.replace("&quot;", "\""),
-                description=meta(h, "description"), ogImage=og, html=main.strip())
+                description=desc, ogImage=og, html=main.strip())
     (OUT / f"{f.stem}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f.stem, len(main))

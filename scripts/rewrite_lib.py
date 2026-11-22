@@ -37,14 +37,34 @@ def segments(soup):
         yield el
 
 
-def dump(page):
+HEADS = ["h1", "h2", "h3", "h4", "h5"]
+
+
+def headings(soup):
+    """Заголовки без кнопок и ссылок внутри (вопросы FAQ-аккордеона не трогаем)."""
+    for el in soup.find_all(HEADS):
+        if el.find(["button", "a"]) or el.find_parent(["form", "nav", "button", "a"]):
+            continue
+        if el.find_parent(class_="breadcrumb"):
+            continue
+        if len(norm(el.get_text(" "))) < 8:
+            continue
+        yield el
+
+
+def dump(page, heads=False):
     d = json.loads((ROOT / f"src/data/pages/{page}.json").read_text())
     soup = BeautifulSoup(d["html"], "html.parser")
     out = {}
-    for el in segments(soup):
+    for el in (headings(soup) if heads else segments(soup)):
         inner = norm(el.decode_contents())
         out[key(inner)] = inner
     return out
+
+
+def meta(page):
+    f = RW / "_meta.json"
+    return json.loads(f.read_text()).get(page, {}) if f.exists() else {}
 
 
 def apply(page, html):
@@ -55,7 +75,7 @@ def apply(page, html):
     if not rw:
         return html
     soup = BeautifulSoup(html, "html.parser")
-    for el in list(segments(soup)):
+    for el in list(segments(soup)) + list(headings(soup)):
         k = key(el.decode_contents())
         if k in rw:
             el.clear()
@@ -64,5 +84,5 @@ def apply(page, html):
 
 
 if __name__ == "__main__":
-    segs = dump(sys.argv[1])
+    segs = dump(sys.argv[1], heads=len(sys.argv) > 2 and sys.argv[2] == "h")
     print(json.dumps(segs, ensure_ascii=False, indent=0))
