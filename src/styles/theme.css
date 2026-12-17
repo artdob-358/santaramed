@@ -600,3 +600,9 @@ main { overflow-x: clip; }
 .room-card__image > .gallery-placeholder { height: 100%; min-height: 0; border-radius: 0; }
 .stationary-hero-card__grid .gallery-photo__cap { font-size: .72rem; }
 @media (max-width: 575px) { .gallery-photo__cap { left: .5rem; bottom: .5rem; padding: .2rem .55rem; font-size: .68rem; max-width: calc(100% - 1rem); } }
+/* карточка врача в две колонки: фото слева, текст справа */
+@media (min-width: 768px) {
+  .col-lg-6 > .doctor-card { flex-direction: row; }
+  .col-lg-6 > .doctor-card .doctor-card__photo { flex: 0 0 42%; aspect-ratio: 4 / 4.6; }
+  .col-lg-6 > .doctor-card .doctor-card__body { justify-content: center; }
+}

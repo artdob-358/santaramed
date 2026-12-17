@@ -4,6 +4,7 @@ import json, re, pathlib, hashlib, datetime as dt
 from bs4 import BeautifulSoup
 import rewrite_lib
 import photos
+import site_fixes
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "source/pages", ROOT / "src/data/pages"
@@ -91,6 +92,8 @@ for f in sorted(SRC.glob("*.html")):
     main = rewrite_lib.apply(f.stem, main)
     # реальные фото клиники вместо заглушек (scripts/photos.py)
     main = photos.apply(f.stem, main)
+    # правки клиники 17.12: врачи, цены, формулировки (scripts/site_fixes.py)
+    main = site_fixes.apply(f.stem, main)
     # вопросы-ответы для микроразметки FAQPage
     soup = BeautifulSoup(main, "html.parser")
     clean = lambda el: re.sub(r"\s+", " ", el.get_text(" ")).replace(" ,", ",").replace(" .", ".").strip()
