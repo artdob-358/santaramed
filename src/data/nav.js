@@ -19,7 +19,7 @@ export const narcology = [
     ['По методу Довженко', '/kodirovanie-dovzhenko/'],
     ['Раскодирование', '/raskodirovanie/'],
   ]},
-  { title: 'Наркомания', href: '/narkomania/', items: [
+  { title: 'Другие зависимости', href: '/narkomania/', items: [
     ['Снятие ломки', '/snyatie-lomki/'],
     ['УБОД', '/ubod/'],
     ['Лечение солей и спайсов', '/lechenie-soley-spaysov/'],

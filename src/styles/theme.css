@@ -591,3 +591,18 @@ main { overflow-x: clip; }
 .g-5 { --bs-gutter-x: 2rem; }
 @media (max-width: 767px) { main table:not(.comparison-table-wrapper table) { display: block; overflow-x: auto; } }
 @media (max-width: 420px) { .btn-lg[href^="tel:"] { padding-inline: 1rem; font-size: .98rem; } }
+
+/* ---------- фото клиники 17.12 ---------- */
+.gallery-photo { position: relative; aspect-ratio: 4 / 3; min-height: 0 !important; display: block; }
+.gallery-photo img { position: absolute; inset: 0; }
+.gallery-photo.gallery-placeholder--wide { aspect-ratio: 16 / 7; }
+.gallery-photo__cap { position: absolute; left: .75rem; bottom: .75rem; padding: .3rem .75rem; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--teal-800); font-size: .78rem; font-weight: 800; }
+.room-card__image > .gallery-placeholder { height: 100%; min-height: 0; border-radius: 0; }
+.stationary-hero-card__grid .gallery-photo__cap { font-size: .72rem; }
+@media (max-width: 575px) { .gallery-photo__cap { left: .5rem; bottom: .5rem; padding: .2rem .55rem; font-size: .68rem; max-width: calc(100% - 1rem); } }
+/* карточка врача в две колонки: фото слева, текст справа */
+@media (min-width: 768px) {
+  .col-lg-6 > .doctor-card { flex-direction: row; }
+  .col-lg-6 > .doctor-card .doctor-card__photo { flex: 0 0 42%; aspect-ratio: 4 / 4.6; }
+  .col-lg-6 > .doctor-card .doctor-card__body { justify-content: center; }
+}
