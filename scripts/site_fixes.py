@@ -132,8 +132,26 @@ def prices(stem, html):
     return html
 
 
+SERVICE = ('<div class="col-auto"><span class="doctor-profile__service">{name} - <strong>{price}</strong></span></div>')
+
+
+def specialists(html):
+    """Цены приёма в профилях врачей: Гришко 5 000 ₽ (не к.м.н.), у кого цены не было — добавлены."""
+    html = _sub(html, r'(Первичная консультация - <strong>)6 000 ₽', r"\g<1>5 000 ₽", 1)
+    html = _sub(html, r'(Повторная консультация - <strong>)(</strong>)', r"\1от 3 000 ₽\2", 1)
+    block = ('<div class="doctor-profile__services"><h3 class="doctor-profile__section-title">Приём ведёт:</h3>'
+             '<div class="row g-2">' + SERVICE.format(name="Первичная консультация", price="5 000 ₽")
+             + SERVICE.format(name="Повторная консультация", price="от 3 000 ₽") + '</div></div>')
+    btn = ('<a class="btn btn-accent" href="#appointment"><i class="bi bi-calendar-check"></i> Записаться к врачу</a>')
+    # у Абредж М. Ш. (главный врач) блока цен не было
+    return _sub(html, r'(Абредж Мариета Шамсудиновна</h.*?</ul>\s*</div>\s*)(<div class="doctor-profile__actions">)',
+                lambda m: m.group(1) + block + m.group(2) + btn, 1)
+
+
 def apply(stem, html):
     html = doctors(html)
+    if stem == "specialisty":
+        html = specialists(html)
     if stem == "o-klinike":
         html = team_okl(html)
     html = prices(stem, html)
