@@ -52,10 +52,6 @@ KOTOV = ('<div class="doctor-card__placeholder"><img src="/img/storage/app/media
          'alt="Котов Константин Николаевич, руководитель клиники, клинический психолог" width="302" height="340" '
          'loading="lazy" decoding="async"></div>')
 
-LICENSES = ('<div class="license-placeholder"><img class="img-fluid" src="/img/storage/app/media/license/'
-            'license-narkology-krasnodar-{n}.jpg" alt="{alt}" width="196" height="261" loading="lazy"></div>')
-
-
 def apply(stem, html):
     # фото руководителя вместо силуэта во всех карточках «Котов К. Н.»
     html = re.sub(r'<div class="doctor-card__placeholder"><i class="bi bi-person"></i></div>'
@@ -93,12 +89,6 @@ def apply(stem, html):
             html = _sub(html, r'<div class="room-card__placeholder"><i class="bi bi-door-open"></i></div>'
                               rf'(\s*<span class="room-card__label[^"]*">{label}</span>)',
                         lambda m, n=name: img(n) + m.group(1), 1)
-
-    elif stem == "ceny":
-        html = _sub(html, r'<div class="license-placeholder">\s*<i class="bi bi-file-earmark-text"></i>\s*<small>Лицензия</small>\s*</div>',
-                    lambda m: LICENSES.format(n=1, alt="Лицензия на медицинскую деятельность, страница 1"), 1)
-        html = _sub(html, r'<div class="license-placeholder">\s*<i class="bi bi-file-earmark-text"></i>\s*<small>Приложение</small>\s*</div>',
-                    lambda m: LICENSES.format(n=2, alt="Приложение к лицензии на медицинскую деятельность"), 1)
 
     elif stem == "kontakty":
         photos = ('<div class="row g-3 mt-3" data-aos="fade-up">'

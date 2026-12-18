@@ -5,6 +5,7 @@ from bs4 import BeautifulSoup
 import rewrite_lib
 import photos
 import site_fixes
+import license
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "source/pages", ROOT / "src/data/pages"
@@ -16,7 +17,8 @@ REMAP = {
     r"/kodirovanie-ot-alkogolizma/": "/kodirovanie/",
     r"/lechenie-narkoticheskoy-zavisimosti/": "/narkomania/",
     r"/konsultaciya-psihiatra/": "/chto-my-lechim/",
-    r"/o-klinike/(otzyvy|licenzii)/": "/o-klinike/",
+    r"/o-klinike/licenzii/": "/o-klinike/#license",
+    r"/o-klinike/otzyvy/": "/o-klinike/",
     r"/soglasie-na-obrabotku-pd/": "/soglasie-na-obrabotku-pdn/",
     r"/sozavisimost/": "/pomoshch-sozavisimym/",
     r"/blog/[^\"#]+": "/blog/",
@@ -94,6 +96,8 @@ for f in sorted(SRC.glob("*.html")):
     main = photos.apply(f.stem, main)
     # правки клиники 17.12: врачи, цены, формулировки (scripts/site_fixes.py)
     main = site_fixes.apply(f.stem, main)
+    # лицензия по выписке из реестра от 16.10.2026 (scripts/license.py)
+    main = license.apply(f.stem, main)
     # вопросы-ответы для микроразметки FAQPage
     soup = BeautifulSoup(main, "html.parser")
     clean = lambda el: re.sub(r"\s+", " ", el.get_text(" ")).replace(" ,", ",").replace(" .", ".").strip()

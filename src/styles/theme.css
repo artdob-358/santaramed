@@ -606,3 +606,10 @@ main { overflow-x: clip; }
   .col-lg-6 > .doctor-card .doctor-card__photo { flex: 0 0 42%; aspect-ratio: 4 / 4.6; }
   .col-lg-6 > .doctor-card .doctor-card__body { justify-content: center; }
 }
+
+/* ---------- лицензия (выписка из реестра) ---------- */
+a.license-doc { text-decoration: none; color: var(--ink-mute); gap: .5rem; min-height: 0; transition: transform .2s, box-shadow .2s; }
+a.license-doc:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+a.license-doc small { font-size: .8rem; }
+.license-works { padding-left: 1.1rem; }
+.license-works li { margin-bottom: .45rem; }
